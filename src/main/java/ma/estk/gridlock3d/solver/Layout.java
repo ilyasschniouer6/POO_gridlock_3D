@@ -105,6 +105,6 @@ public final class Layout {
 
     public boolean isSolvedState(long state) {
         int targetCol = getAxisPos(state, targetIndex);
-        return targetCol + lengths[targetIndex] == Constants.GRID_SIZE;
+        return targetCol + lengths[targetIndex] == Board.SIZE;
     }
 }
