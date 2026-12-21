@@ -26,8 +26,8 @@ public final class LevelWriter {
         sb.append("star2: ").append(level.getStar2Sec()).append('\n');
         sb.append("grid:\n");
         String grid36 = level.getInitialBoard().toGridString();
-        for (int r = 0; r < Constants.GRID_SIZE; r++) {
-            sb.append(grid36, r * Constants.GRID_SIZE, (r + 1) * Constants.GRID_SIZE).append('\n');
+        for (int r = 0; r < Board.SIZE; r++) {
+            sb.append(grid36, r * Board.SIZE, (r + 1) * Board.SIZE).append('\n');
         }
         return sb.toString();
     }

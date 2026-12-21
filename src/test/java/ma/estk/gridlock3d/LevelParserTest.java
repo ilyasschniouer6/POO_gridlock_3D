@@ -7,7 +7,6 @@ import ma.estk.gridlock3d.io.LevelValidator;
 import ma.estk.gridlock3d.io.LevelWriter;
 import ma.estk.gridlock3d.model.Level;
 import ma.estk.gridlock3d.model.World;
-import ma.estk.gridlock3d.util.Constants;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -50,8 +49,8 @@ class LevelParserTest {
     @Test
     void allTwentyOfficialLevelsParseAndAreSolvable() {
         LevelRepository repo = new LevelRepository();
-        assertEquals(Constants.TOTAL_OFFICIAL_LEVELS, repo.getAllOfficialLevels().size());
-        assertEquals(Constants.GARDEN_LEVEL_COUNT, repo.getLevelsByWorld(World.GARDEN).size());
+        assertEquals(LevelRepository.TOTAL_OFFICIAL_LEVELS, repo.getAllOfficialLevels().size());
+        assertEquals(LevelRepository.GARDEN_LEVEL_COUNT, repo.getLevelsByWorld(World.GARDEN).size());
         assertEquals(10, repo.getLevelsByWorld(World.TOWN).size());
 
         for (Level lvl : repo.getAllOfficialLevels()) {

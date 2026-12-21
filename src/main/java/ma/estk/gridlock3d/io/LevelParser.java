@@ -53,7 +53,7 @@ public final class LevelParser {
         Integer star3 = null;
         Integer star2 = null;
         boolean readingGrid = false;
-        List<String> gridRows = new ArrayList<>(Constants.GRID_SIZE);
+        List<String> gridRows = new ArrayList<>(Board.SIZE);
 
         String line;
         int lineNum = 0;
@@ -64,12 +64,12 @@ public final class LevelParser {
                 continue;
             }
             if (readingGrid) {
-                if (trimmed.length() != Constants.GRID_SIZE) {
+                if (trimmed.length() != Board.SIZE) {
                     throw new LevelFormatException(
                             sourceName + " ligne " + lineNum + " : chaque ligne de grille doit faire 6 caractères.");
                 }
                 gridRows.add(trimmed);
-                if (gridRows.size() == Constants.GRID_SIZE) {
+                if (gridRows.size() == Board.SIZE) {
                     readingGrid = false;
                 }
                 continue;
@@ -113,12 +113,12 @@ public final class LevelParser {
         if (star2 < star3) {
             throw new LevelFormatException(sourceName + " : star2 (" + star2 + ") doit être ≥ star3 (" + star3 + ").");
         }
-        if (gridRows.size() != Constants.GRID_SIZE) {
+        if (gridRows.size() != Board.SIZE) {
             throw new LevelFormatException(
                     sourceName + " : la grille doit contenir 6 lignes (trouvé : " + gridRows.size() + ").");
         }
 
-        StringBuilder grid36 = new StringBuilder(Constants.GRID_SIZE * Constants.GRID_SIZE);
+        StringBuilder grid36 = new StringBuilder(Board.SIZE * Board.SIZE);
         for (String row : gridRows) {
             grid36.append(row);
         }

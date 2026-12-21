@@ -42,7 +42,7 @@ public class BfsSolver implements Solver {
         visited.put(startState, null);
 
         int n = layout.vehicleCount();
-        int[] grid = new int[Constants.GRID_SIZE * Constants.GRID_SIZE];
+        int[] grid = new int[Board.SIZE * Board.SIZE];
 
         while (!queue.isEmpty()) {
             long state = queue.poll();
@@ -58,13 +58,13 @@ public class BfsSolver implements Solver {
                 int len = layout.length(i);
                 int fixed = layout.fixedCoord(i);
                 if (layout.isHorizontal(i)) {
-                    int base = fixed * Constants.GRID_SIZE;
+                    int base = fixed * Board.SIZE;
                     for (int k = 0; k < len; k++) {
                         grid[base + pos + k] = i;
                     }
                 } else {
                     for (int k = 0; k < len; k++) {
-                        grid[(pos + k) * Constants.GRID_SIZE + fixed] = i;
+                        grid[(pos + k) * Board.SIZE + fixed] = i;
                     }
                 }
             }
@@ -79,8 +79,8 @@ public class BfsSolver implements Solver {
                 // Glissements négatifs (gauche ou haut)
                 for (int d = -1; pos + d >= 0; d--) {
                     int checkCell = horiz
-                            ? fixed * Constants.GRID_SIZE + (pos + d)
-                            : (pos + d) * Constants.GRID_SIZE + fixed;
+                            ? fixed * Board.SIZE + (pos + d)
+                            : (pos + d) * Board.SIZE + fixed;
                     if (grid[checkCell] != -1) {
                         break;
                     }
@@ -95,10 +95,10 @@ public class BfsSolver implements Solver {
                 }
 
                 // Glissements positifs (droite ou bas)
-                for (int d = 1; pos + len - 1 + d < Constants.GRID_SIZE; d++) {
+                for (int d = 1; pos + len - 1 + d < Board.SIZE; d++) {
                     int checkCell = horiz
-                            ? fixed * Constants.GRID_SIZE + (pos + len - 1 + d)
-                            : (pos + len - 1 + d) * Constants.GRID_SIZE + fixed;
+                            ? fixed * Board.SIZE + (pos + len - 1 + d)
+                            : (pos + len - 1 + d) * Board.SIZE + fixed;
                     if (grid[checkCell] != -1) {
                         break;
                     }

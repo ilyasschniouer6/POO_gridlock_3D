@@ -15,17 +15,25 @@ import java.util.Optional;
  */
 public class LevelRepository {
 
+    public static final int TOTAL_OFFICIAL_LEVELS = 20;
+    public static final int GARDEN_LEVEL_COUNT = 10;
+
     private final List<Level> officialLevels = new ArrayList<>();
 
     public LevelRepository() {
         loadAllOfficialLevels();
     }
 
+    public static String getOfficialLevelResourcePath(int levelId) {
+        String folder = (levelId <= GARDEN_LEVEL_COUNT) ? "garden/" : "town/";
+        return String.format("Levels/%slevel-%02d.lvl", folder, levelId);
+    }
+
     private void loadAllOfficialLevels() {
         officialLevels.clear();
         ClassLoader cl = Thread.currentThread().getContextClassLoader();
-        for (int id = 1; id <= Constants.TOTAL_OFFICIAL_LEVELS; id++) {
-            String path = Constants.getOfficialLevelResourcePath(id);
+        for (int id = 1; id <= TOTAL_OFFICIAL_LEVELS; id++) {
+            String path = getOfficialLevelResourcePath(id);
             try (InputStream in = cl.getResourceAsStream(path)) {
                 if (in == null) {
                     continue;
