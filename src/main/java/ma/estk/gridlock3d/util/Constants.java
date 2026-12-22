@@ -22,6 +22,10 @@ public final class Constants {
 
     // --- Grille et plateau ---
     public static final int BOARD_SIZE = 6;
+    public static final char EMPTY_CELL = '.';
+    public static final char TARGET_ID = 'R';
+    public static final int CAR_LENGTH = 2;
+    public static final int TRUCK_LENGTH = 3;
     public static final float CELL = 2.0f;
     public static final float BOARD_WORLD_SIZE = BOARD_SIZE * CELL;
     public static final float BOARD_THICKNESS = 0.2f;

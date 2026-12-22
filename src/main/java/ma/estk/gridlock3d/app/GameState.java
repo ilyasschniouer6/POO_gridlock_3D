@@ -20,7 +20,6 @@ import ma.estk.gridlock3d.model.GameListener;
 import ma.estk.gridlock3d.model.GameSession;
 import ma.estk.gridlock3d.model.Level;
 import ma.estk.gridlock3d.model.Orientation;
-import ma.estk.gridlock3d.model.Position;
 import ma.estk.gridlock3d.model.Vehicle;
 import ma.estk.gridlock3d.model.World;
 import ma.estk.gridlock3d.scene.AmbientTraffic;
@@ -142,7 +141,7 @@ public class GameState extends BaseAppState implements GameListener {
             VehicleNode node = vehicleFactory.create(vehicle);
             node.addControl(new VehicleDriveControl(node, vehicle, board, this::handleMoveCommitted));
             vehiclesRoot.attachChild(node);
-            vehicleNodes.put(vehicle.getId(), node);
+            vehicleNodes.put(String.valueOf(vehicle.getId()), node);
             if (vehicle.isTarget()) {
                 this.targetCarNode = node;
             }
@@ -212,11 +211,11 @@ public class GameState extends BaseAppState implements GameListener {
     @Override
     public void onMove() {
         for (Vehicle vehicle : board.getVehicles()) {
-            VehicleNode node = vehicleNodes.get(vehicle.getId());
+            VehicleNode node = vehicleNodes.get(String.valueOf(vehicle.getId()));
             if (node != null) {
-                Position pos = vehicle.getPosition();
                 boolean horiz = vehicle.getOrientation() == Orientation.HORIZONTAL;
-                Vector3f synced = BoardNode.vehicleCenter(pos.row(), pos.column(), vehicle.getLength(), horiz);
+                Vector3f synced = BoardNode.vehicleCenter(
+                        vehicle.getRow(), vehicle.getCol(), vehicle.getLength(), horiz);
                 node.setLocalTranslation(synced);
             }
         }

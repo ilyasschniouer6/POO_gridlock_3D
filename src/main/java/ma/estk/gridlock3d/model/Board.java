@@ -17,7 +17,7 @@ import java.util.Objects;
  */
 public class Board {
 
-    public static final int SIZE = Constants.GRID_SIZE;
+    public static final int SIZE = Constants.BOARD_SIZE;
     public static final int EXIT_ROW = Constants.EXIT_ROW;
 
     private final List<Vehicle> vehicles;

@@ -32,6 +32,20 @@ dependencies {
 
 sourceSets.main.resources.srcDirs += ['assets']
 
+// Profil local (-Ppreview) pour lancer l'aperçu des 2 mondes sans dépendre de Membre A/B
+if (project.hasProperty('preview')) {
+    sourceSets.main.java {
+        exclude 'ma/estk/gridlock3d/Main.java'
+        exclude 'ma/estk/gridlock3d/app/GameState.java'
+        exclude 'ma/estk/gridlock3d/scene/VehicleFactory.java'
+        exclude 'ma/estk/gridlock3d/control/InputMapper.java'
+        exclude 'ma/estk/gridlock3d/control/VehicleDriveControl.java'
+        exclude 'ma/estk/gridlock3d/model/**'
+        exclude 'ma/estk/gridlock3d/io/**'
+        exclude 'ma/estk/gridlock3d/solver/**'
+    }
+}
+
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(21)
@@ -39,7 +53,9 @@ java {
 }
 
 application {
-    mainClass = 'ma.estk.gridlock3d.Main'
+    mainClass = project.hasProperty('preview')
+            ? 'ma.estk.gridlock3d.app.WorldPreviewApp'
+            : 'ma.estk.gridlock3d.Main'
 }
 
 test {
