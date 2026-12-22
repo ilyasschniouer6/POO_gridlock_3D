@@ -24,6 +24,18 @@ public final class LevelParser {
 
     private LevelParser() {}
 
+    public static Level parse(String resourcePath) {
+        ClassLoader cl = Thread.currentThread().getContextClassLoader();
+        try (InputStream in = cl.getResourceAsStream(resourcePath)) {
+            if (in == null) {
+                throw new IllegalStateException("Fichier de niveau introuvable : " + resourcePath);
+            }
+            return parse(in, resourcePath);
+        } catch (IOException | LevelFormatException e) {
+            throw new IllegalStateException("Erreur de chargement du niveau " + resourcePath + " : " + e.getMessage(), e);
+        }
+    }
+
     public static Level parse(Path path) throws IOException, LevelFormatException {
         try (BufferedReader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
             return parse(reader, path.toString());

@@ -108,6 +108,21 @@ public class GameSession {
         this.selectedVehicleId = null;
     }
 
+    public void startTimer() {
+        startTimerIfNeeded();
+    }
+
+    public boolean tryMove(Vehicle vehicle, Direction direction) {
+        if (vehicle == null || direction == null) {
+            return false;
+        }
+        return tryMove(vehicle.getId(), direction.deltaSign());
+    }
+
+    public boolean checkVictory() {
+        return won || board.isSolved() || board.isExitPathClear();
+    }
+
     /**
      * Tente d'appliquer un déplacement continu (= 1 coup).
      * Déclenche automatiquement la victoire dès que la voie devant la voiture cible est libre (R5).
@@ -132,6 +147,7 @@ public class GameSession {
         history.push(move);
         moveCount++;
         for (GameListener l : listeners) {
+            l.onMove();
             l.onMoveExecuted(move, moveCount);
         }
 
@@ -140,6 +156,7 @@ public class GameSession {
             finalElapsedMs = Math.max(0L, clock.millis() - startTimeMs);
             int stars = StarRating.computeStars(finalElapsedMs, level);
             for (GameListener l : listeners) {
+                l.onVictory();
                 l.onVictory(moveCount, finalElapsedMs, stars);
             }
         }
