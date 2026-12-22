@@ -9,11 +9,15 @@ public interface GameListener {
 
     default void onTimerStarted() {}
 
+    default void onMove() {}
+
     default void onMoveExecuted(Move move, int moveCount) {}
 
     default void onMoveUndone(Move undoneMove, int moveCount) {}
 
     default void onBlockedBump(Vehicle vehicle) {}
+
+    default void onVictory() {}
 
     default void onVictory(int moveCount, long elapsedMs, int stars) {}
 

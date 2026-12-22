@@ -7,12 +7,12 @@ import java.util.Objects;
  */
 public final class Level {
 
-    private final int id;
+    public final int id;
     private final String name;
-    private final World world;
+    public final World world;
     private final int star3Sec;
     private final int star2Sec;
-    private final Board initialBoard;
+    public final Board board;
     private final int optimalMoves;
     private final String sourcePath;
 
@@ -27,13 +27,13 @@ public final class Level {
         this.world = Objects.requireNonNull(world, "world");
         this.star3Sec = star3Sec;
         this.star2Sec = star2Sec;
-        this.initialBoard = Objects.requireNonNull(initialBoard, "initialBoard").copy();
+        this.board = Objects.requireNonNull(initialBoard, "initialBoard").copy();
         this.optimalMoves = optimalMoves;
         this.sourcePath = sourcePath == null ? "" : sourcePath;
     }
 
     public Level withOptimalMoves(int newOptimalMoves) {
-        return new Level(id, name, world, star3Sec, star2Sec, initialBoard, newOptimalMoves, sourcePath);
+        return new Level(id, name, world, star3Sec, star2Sec, board, newOptimalMoves, sourcePath);
     }
 
     public int getId() {
@@ -57,7 +57,7 @@ public final class Level {
     }
 
     public Board getInitialBoard() {
-        return initialBoard.copy();
+        return board.copy();
     }
 
     public int getOptimalMoves() {
