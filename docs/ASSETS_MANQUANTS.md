@@ -74,3 +74,12 @@ Chaque entrée fournit **2 liens précis CC0** (pack et page) pour téléchargem
 | `bump.wav` | Choc léger si le véhicule touche un obstacle ou mauvais axe | Mots-clés : `car bump thud`, `soft impact`<br>1. Kenney Impact Sounds : https://kenney.nl/assets/impact-sounds<br>2. Freesound (filtre CC0) : https://freesound.org/search/?q=thud+impact&f=license%3A%22Creative+Commons+0%22 |
 | `brake.wav` | Freinage court au relâchement / arrêt du véhicule | Mots-clés : `car brake squeak`, `tire stop`<br>1. Freesound (filtre CC0) : https://freesound.org/search/?q=car+brake&f=license%3A%22Creative+Commons+0%22<br>2. Pixabay Sound Effects (car brake) : https://pixabay.com/sound-effects/search/car%20brake/ |
 | `horn.wav` | Klaxon bref (bonus / feedback sur véhicule bloqué) | Mots-clés : `car horn short`, `honk`<br>1. Freesound (filtre CC0) : https://freesound.org/search/?q=car+horn&f=license%3A%22Creative+Commons+0%22<br>2. Pixabay Sound Effects (car horn) : https://pixabay.com/sound-effects/search/car%20horn/ |
+
+---
+
+## 6. Niveaux officiels (`.lvl`)
+
+| Emplacement attendu | Statut | Impact |
+|---|---|---|
+| `assets/Levels/garden/level-01.lvl` … `level-10.lvl` | Absents (seulement `.gitkeep`) | `LevelSelectState` affiche un message d'absence ; `LevelParserTest.allTwentyOfficialLevelsParseAndAreSolvable()` échoue tant que les 20 fichiers ne sont pas ajoutés par le Membre A (`T10.1`). |
+| `assets/Levels/town/level-11.lvl` … `level-20.lvl` | Absents (seulement `.gitkeep`) | Idem. |

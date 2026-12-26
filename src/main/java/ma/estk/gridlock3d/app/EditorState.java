@@ -35,6 +35,8 @@ import ma.estk.gridlock3d.model.Vehicle;
 import ma.estk.gridlock3d.model.World;
 import ma.estk.gridlock3d.scene.BoardNode;
 import ma.estk.gridlock3d.scene.GardenTheme;
+import ma.estk.gridlock3d.scene.ModelCatalog;
+import ma.estk.gridlock3d.scene.Quality;
 import ma.estk.gridlock3d.scene.VehicleFactory;
 import ma.estk.gridlock3d.ui.MenuPanel;
 import ma.estk.gridlock3d.util.Constants;
@@ -61,6 +63,8 @@ public class EditorState extends BaseAppState implements ActionListener {
 
     private final Node sceneRoot = new Node("EditorScene");
     private final Node vehiclesRoot = new Node("EditorVehicles");
+    private ModelCatalog catalog;
+    private GardenTheme gardenTheme;
     private VehicleFactory factory;
 
     private Tool activeTool = Tool.CAR;
@@ -97,8 +101,10 @@ public class EditorState extends BaseAppState implements ActionListener {
         main.getLighting().applyWorldAtmosphere(World.GARDEN);
         main.getSoundManager().playMenuMusic();
 
-        this.factory = new VehicleFactory(app.getAssetManager());
-        sceneRoot.attachChild(new GardenTheme(app.getAssetManager()));
+        this.catalog = new ModelCatalog(app.getAssetManager());
+        this.factory = new VehicleFactory(app.getAssetManager(), catalog, true);
+        this.gardenTheme = new GardenTheme(catalog);
+        this.gardenTheme.apply(sceneRoot, app.getAssetManager(), app.getViewPort(), 1L, Quality.LOW);
         sceneRoot.attachChild(new BoardNode(app.getAssetManager()));
         sceneRoot.attachChild(vehiclesRoot);
         rebuildVehicles();
@@ -183,7 +189,7 @@ public class EditorState extends BaseAppState implements ActionListener {
     private void rebuildVehicles() {
         vehiclesRoot.detachAllChildren();
         for (Vehicle v : board.getVehicles()) {
-            vehiclesRoot.attachChild(factory.createVehicleNode(v));
+            vehiclesRoot.attachChild(factory.create(v));
         }
     }
 
@@ -359,7 +365,7 @@ public class EditorState extends BaseAppState implements ActionListener {
                             : Orientation.HORIZONTAL;
                     Board test = board.copy();
                     test.removeVehicle(existing.getId());
-                    Vehicle rotated = existing.getLength() == Board.TRUCK_LENGTH
+                    Vehicle rotated = existing.getLength() == Constants.TRUCK_LENGTH
                             ? new Truck(existing.getId(), existing.getRow(), existing.getCol(), nextOri)
                             : new Car(existing.getId(), existing.getRow(), existing.getCol(), nextOri);
                     if (test.canPlace(rotated)) {
@@ -381,7 +387,7 @@ public class EditorState extends BaseAppState implements ActionListener {
                     return;
                 }
                 Board test = board.copy();
-                test.removeVehicle(Board.TARGET_ID);
+                test.removeVehicle(Constants.TARGET_ID);
                 TargetCar candidate = new TargetCar(Constants.EXIT_ROW, col);
                 if (test.canPlace(candidate)) {
                     test.addVehicle(candidate);
@@ -418,7 +424,7 @@ public class EditorState extends BaseAppState implements ActionListener {
 
     private char nextAvailableId() {
         for (char c = 'A'; c <= 'Z'; c++) {
-            if (c == Board.TARGET_ID) continue;
+            if (c == Constants.TARGET_ID) continue;
             if (board.getVehicleById(c) == null) {
                 return c;
             }
@@ -444,6 +450,8 @@ public class EditorState extends BaseAppState implements ActionListener {
 
     @Override
     protected void cleanup(Application app) {
+        if (gardenTheme != null) gardenTheme.cleanup(sceneRoot);
+        if (catalog != null) catalog.clear();
         sceneRoot.detachAllChildren();
     }
 }

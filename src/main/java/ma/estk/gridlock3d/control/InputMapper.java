@@ -15,6 +15,8 @@ import ma.estk.gridlock3d.model.Direction;
  */
 public class InputMapper implements ActionListener {
 
+    public static final String SELECT_CLICK = "EditorSelectClick";
+
     private static final String MAP_UP = "DriveScreenUp";
     private static final String MAP_DOWN = "DriveScreenDown";
     private static final String MAP_LEFT = "DriveScreenLeft";
@@ -52,6 +54,18 @@ public class InputMapper implements ActionListener {
         this.keyLayout = keyLayout;
         this.listener = listener;
         registerMappings();
+    }
+
+    /**
+     * Enregistre le mapping de clic gauche utilisé par l'éditeur de niveaux.
+     *
+     * @param inputManager gestionnaire d'entrées jME
+     */
+    public static void registerMappings(InputManager inputManager) {
+        if (!inputManager.hasMapping(SELECT_CLICK)) {
+            inputManager.addMapping(SELECT_CLICK,
+                    new com.jme3.input.controls.MouseButtonTrigger(com.jme3.input.MouseInput.BUTTON_LEFT));
+        }
     }
 
     private void registerMappings() {

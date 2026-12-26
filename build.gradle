@@ -45,3 +45,31 @@ application {
 test {
     useJUnitPlatform()
 }
+
+tasks.register('packageAppImage', Exec) {
+    group = 'distribution'
+    description = 'Génère une image exécutable autonome (Windows app-image) avec jpackage (JDK 21).'
+    dependsOn tasks.named('installDist')
+
+    def distLibDir = layout.buildDirectory.dir("install/${project.name}/lib")
+    def outputDir = layout.buildDirectory.dir('jpackage')
+    def mainJarName = "${project.name}-${project.version}.jar"
+    def jpackageExe = org.gradle.internal.os.OperatingSystem.current().isWindows()
+            ? "${System.getProperty('java.home')}\\bin\\jpackage.exe"
+            : "${System.getProperty('java.home')}/bin/jpackage"
+
+    doFirst {
+        delete outputDir.get().asFile
+        mkdir outputDir.get().asFile
+    }
+
+    commandLine jpackageExe,
+            '--type', 'app-image',
+            '--name', 'Gridlock3D',
+            '--app-version', project.version.toString(),
+            '--vendor', 'ESTK-UCA',
+            '--input', distLibDir.get().asFile.absolutePath,
+            '--main-jar', mainJarName,
+            '--main-class', application.mainClass.get(),
+            '--dest', outputDir.get().asFile.absolutePath
+}

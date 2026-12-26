@@ -18,8 +18,11 @@ import com.simsilica.lemur.component.SpringGridLayout;
 import com.simsilica.lemur.core.VersionedReference;
 import ma.estk.gridlock3d.Main;
 import ma.estk.gridlock3d.db.SettingsDao;
+import ma.estk.gridlock3d.scene.BasicLights;
 import ma.estk.gridlock3d.scene.BoardNode;
 import ma.estk.gridlock3d.scene.GardenTheme;
+import ma.estk.gridlock3d.scene.ModelCatalog;
+import ma.estk.gridlock3d.scene.Quality;
 import ma.estk.gridlock3d.ui.MenuPanel;
 import ma.estk.gridlock3d.util.Constants;
 
@@ -33,6 +36,9 @@ public class SettingsState extends BaseAppState {
 
     private final Main main;
     private final Node bgRoot = new Node("SettingsBg");
+    private ModelCatalog catalog;
+    private GardenTheme theme;
+    private BasicLights lights;
 
     private Container panel;
     private Slider musicSlider;
@@ -59,7 +65,11 @@ public class SettingsState extends BaseAppState {
 
     @Override
     protected void initialize(Application app) {
-        bgRoot.attachChild(new GardenTheme(app.getAssetManager()));
+        this.catalog = new ModelCatalog(app.getAssetManager());
+        this.theme = new GardenTheme(catalog);
+        this.theme.apply(bgRoot, app.getAssetManager(), app.getViewPort(), 1L, Quality.LOW);
+        this.lights = new BasicLights();
+        this.lights.attach(bgRoot, theme.sunColor());
         bgRoot.attachChild(new BoardNode(app.getAssetManager()));
         main.getCamera().setLocation(new Vector3f(-16f, 14f, 18f));
         main.getCamera().lookAt(Vector3f.ZERO, Vector3f.UNIT_Y);
@@ -229,6 +239,9 @@ public class SettingsState extends BaseAppState {
 
     @Override
     protected void cleanup(Application app) {
+        if (lights != null) lights.cleanup(bgRoot);
+        if (theme != null) theme.cleanup(bgRoot);
+        if (catalog != null) catalog.clear();
         bgRoot.detachAllChildren();
     }
 }
