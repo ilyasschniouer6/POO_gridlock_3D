@@ -3,6 +3,9 @@ package ma.estk.gridlock3d.app;
 import com.jme3.app.Application;
 import com.jme3.app.SimpleApplication;
 import com.jme3.app.state.BaseAppState;
+import com.jme3.input.KeyInput;
+import com.jme3.input.controls.ActionListener;
+import com.jme3.input.controls.KeyTrigger;
 import com.jme3.math.Vector3f;
 import com.jme3.scene.Node;
 import java.util.HashMap;
@@ -34,6 +37,7 @@ import ma.estk.gridlock3d.scene.Theme;
 import ma.estk.gridlock3d.scene.TownTheme;
 import ma.estk.gridlock3d.scene.VehicleFactory;
 import ma.estk.gridlock3d.scene.VehicleNode;
+import ma.estk.gridlock3d.ui.HintOverlay;
 import ma.estk.gridlock3d.util.Constants;
 
 /**
@@ -45,8 +49,10 @@ import ma.estk.gridlock3d.util.Constants;
 public class GameState extends BaseAppState implements GameListener {
 
     private static final String DEFAULT_LEVEL = Constants.LEVEL_DIR + "garden/level-01.lvl";
+    private static final String MAP_HINT = "RequestHint";
 
     private final String levelPath;
+    private final Level providedLevel;
     private final Quality quality;
     private final Runnable onLevelFinished;
     private final Map<String, VehicleNode> vehicleNodes = new HashMap<>();
@@ -67,6 +73,8 @@ public class GameState extends BaseAppState implements GameListener {
     private VehicleSelector vehicleSelector;
     private InputMapper inputMapper;
     private ExitCutscene exitCutscene;
+    private HintOverlay hintOverlay;
+    private ActionListener hintKeyListener;
 
     private Level level;
     private Board board;
@@ -90,8 +98,24 @@ public class GameState extends BaseAppState implements GameListener {
      */
     public GameState(String levelPath, Quality quality, Runnable onLevelFinished) {
         this.levelPath = levelPath;
+        this.providedLevel = null;
         this.quality = quality;
         this.onLevelFinished = onLevelFinished;
+    }
+
+    /**
+     * Crée un stage directement à partir d'un {@link Level} en mémoire (ex. test depuis l'éditeur).
+     *
+     * @param main       application principale
+     * @param level      niveau déjà construit
+     * @param editorTest {@code true} si lancé en test depuis l'éditeur
+     * @param fromEditor {@code true} pour retourner à l'éditeur à la fin
+     */
+    public GameState(ma.estk.gridlock3d.Main main, Level level, boolean editorTest, boolean fromEditor) {
+        this.levelPath = null;
+        this.providedLevel = level;
+        this.quality = Quality.MEDIUM;
+        this.onLevelFinished = fromEditor ? () -> main.switchScreenWithFade(new EditorState(main, level.getInitialBoard(), level.getName())) : null;
     }
 
     @Override
@@ -101,7 +125,7 @@ public class GameState extends BaseAppState implements GameListener {
         this.vehiclesRoot = new Node("VehiclesRoot");
         this.modelCatalog = new ModelCatalog(app.getAssetManager());
 
-        this.level = LevelParser.parse(levelPath);
+        this.level = (providedLevel != null) ? providedLevel : LevelParser.parse(levelPath);
         this.board = level.board;
         this.gameSession = new GameSession(level);
         this.gameSession.addListener(this);
@@ -166,6 +190,14 @@ public class GameState extends BaseAppState implements GameListener {
                         handleDriveReleased();
                     }
                 });
+        this.hintOverlay = new HintOverlay(app, stageNode);
+        this.hintKeyListener = (name, isPressed, tpf) -> {
+            if (isPressed && MAP_HINT.equals(name) && !victoryTriggered) {
+                hintOverlay.requestHint(board, vehicleNodes);
+            }
+        };
+        app.getInputManager().addMapping(MAP_HINT, new KeyTrigger(KeyInput.KEY_H));
+        app.getInputManager().addListener(hintKeyListener, MAP_HINT);
     }
 
     private void onVehicleSelected(VehicleNode node) {
@@ -210,6 +242,9 @@ public class GameState extends BaseAppState implements GameListener {
     // POO : patron Observateur — réaction aux événements du modèle
     @Override
     public void onMove() {
+        if (hintOverlay != null) {
+            hintOverlay.clear();
+        }
         for (Vehicle vehicle : board.getVehicles()) {
             VehicleNode node = vehicleNodes.get(String.valueOf(vehicle.getId()));
             if (node != null) {
@@ -227,6 +262,9 @@ public class GameState extends BaseAppState implements GameListener {
             return;
         }
         victoryTriggered = true;
+        if (hintOverlay != null) {
+            hintOverlay.clear();
+        }
         cameraController.setEnabled(false);
         vehicleSelector.setEnabled(false);
         inputMapper.setEnabled(false);
@@ -259,10 +297,24 @@ public class GameState extends BaseAppState implements GameListener {
         if (exitCutscene != null) {
             exitCutscene.update(tpf);
         }
+        if (hintOverlay != null) {
+            hintOverlay.update(tpf);
+        }
     }
 
     @Override
     protected void cleanup(Application application) {
+        if (hintOverlay != null) {
+            hintOverlay.close();
+            hintOverlay = null;
+        }
+        if (app != null && hintKeyListener != null) {
+            app.getInputManager().removeListener(hintKeyListener);
+            if (app.getInputManager().hasMapping(MAP_HINT)) {
+                app.getInputManager().deleteMapping(MAP_HINT);
+            }
+            hintKeyListener = null;
+        }
         if (inputMapper != null) {
             inputMapper.cleanup();
         }

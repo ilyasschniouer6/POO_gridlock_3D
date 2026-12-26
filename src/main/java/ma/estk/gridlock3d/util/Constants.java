@@ -70,4 +70,15 @@ public final class Constants {
     public static final String GROUND_PAVING_NORMAL = GROUND_TEX_DIR + "paving_normal.jpg";
     public static final String GROUND_PAVING_ROUGH = GROUND_TEX_DIR + "paving_rough.jpg";
     public static final String GROUND_PAVING_AO = GROUND_TEX_DIR + "paving_ao.jpg";
+
+    // --- Constantes logiques partagées (compatibilité Membre A) ---
+    public static final int GRID_SIZE = BOARD_SIZE;
+    public static final char EMPTY_CELL = '.';
+    public static final char TARGET_ID = 'R';
+    public static final int CAR_LENGTH = 2;
+    public static final int TRUCK_LENGTH = 3;
+
+    // --- Modes de touches (SettingsState / SettingsDao) ---
+    public static final String KEY_MODE_CAMERA = "CAMERA";
+    public static final String KEY_MODE_VEHICLE_AXIS = "VEHICLE_AXIS";
 }

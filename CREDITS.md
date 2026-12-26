@@ -121,3 +121,15 @@ http://creativecommons.org/licenses/by/4.0/
 |---|---|---|---|---|
 | `Interface/star.png`, `star_empty.png`, `lock.png`, `logo.png` | Générés par script Python (Pillow) | Équipe Gridlock 3D | CC0 (génération interne) | `tools/generate_placeholders.py` |
 | `Interface/icons/*.png` (10 icônes 128×128) | Générés par script Python (Pillow) | Équipe Gridlock 3D | CC0 (génération interne) | `tools/generate_placeholders.py` |
+
+---
+
+## Bibliothèques logicielles & Outils
+
+| Bibliothèque | Version | Rôle | Licence | Lien |
+|---|---|---|---|---|
+| Eclipse Temurin / OpenJDK | 21 LTS | Environnement d'exécution et `jpackage` | GPLv2 + Classpath Exception | https://adoptium.net/ |
+| jMonkeyEngine (`jme3-*`) | `3.9.0-stable` | Moteur 3D, rendu glTF, audio OpenAL, ombres, post-traitement | BSD 3-Clause | https://jmonkeyengine.org/ |
+| Lemur (`com.simsilica:lemur`) | `1.16.0` | Menus, panneaux, boutons et HUD | BSD 3-Clause | https://github.com/jMonkeyEngine-Contributions/Lemur |
+| SQLite JDBC (`org.xerial:sqlite-jdbc`) | `3.54.1.0` | Persistance SQLite embarquée | Apache 2.0 | https://github.com/xerial/sqlite-jdbc |
+| JUnit 5 (`junit-jupiter`) | `5.10.2` | Tests unitaires | EPL 2.0 | https://junit.org/junit5/ |

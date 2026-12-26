@@ -109,6 +109,28 @@ public class BoardNode extends Node {
     }
 
     /**
+     * Convertit une coordonnée monde {@code X} en indice de colonne [0..5].
+     *
+     * @param worldX coordonnée X sur le plan du plateau
+     * @return indice de colonne arrondi à la case la plus proche
+     */
+    public static int worldXToCol(float worldX) {
+        float halfOffset = (Constants.BOARD_SIZE - 1) / 2.0f;
+        return Math.round((worldX / Constants.CELL) + halfOffset);
+    }
+
+    /**
+     * Convertit une coordonnée monde {@code Z} en indice de ligne [0..5].
+     *
+     * @param worldZ coordonnée Z sur le plan du plateau
+     * @return indice de ligne arrondi à la case la plus proche
+     */
+    public static int worldZToRow(float worldZ) {
+        float halfOffset = (Constants.BOARD_SIZE - 1) / 2.0f;
+        return Math.round((worldZ / Constants.CELL) + halfOffset);
+    }
+
+    /**
      * Calcule la position 3D au sol (y = 0) du centre d'un véhicule multi-cases.
      *
      * @param row        ligne de la case d'ancrage
