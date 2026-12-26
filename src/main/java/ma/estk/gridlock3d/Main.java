@@ -150,7 +150,20 @@ public class Main extends SimpleApplication {
     }
 
     @Override
+    public void simpleUpdate(float tpf) {
+        if (soundManager != null) {
+            soundManager.update(tpf);
+        }
+    }
+
+    @Override
     public void destroy() {
+        if (soundManager != null) {
+            soundManager.cleanup();
+        }
+        if (lighting != null) {
+            lighting.cleanup();
+        }
         if (database != null) {
             try {
                 database.close();

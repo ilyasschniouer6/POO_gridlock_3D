@@ -14,9 +14,25 @@ import com.jme3.scene.Node;
  */
 public class BasicLights {
 
-    // TODO(B) : Membre B remplacera BasicLights par Lighting et PostFx (T7.4 / T7.7)
+    // Délègue la teinte globale à Lighting lorsque disponible (T7.4 / T7.7)
     private DirectionalLight sunLight;
     private AmbientLight ambientLight;
+
+    /**
+     * Crée et attache le soleil directionnel et la lumière ambiante au nœud du stage,
+     * en notifiant éventuellement {@link Lighting}.
+     *
+     * @param stageNode nœud racine du stage
+     * @param sunColor  teinte du soleil fournie par le thème
+     * @param lighting  gestionnaire global d'éclairage (optionnel)
+     */
+    public void attach(Node stageNode, ColorRGBA sunColor, Lighting lighting) {
+        if (lighting != null) {
+            lighting.applyStageSunColor(stageNode, sunColor);
+            return;
+        }
+        attach(stageNode, sunColor);
+    }
 
     /**
      * Crée et attache le soleil directionnel et la lumière ambiante au nœud du stage.
