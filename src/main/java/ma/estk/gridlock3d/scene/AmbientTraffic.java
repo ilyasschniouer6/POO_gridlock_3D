@@ -96,6 +96,38 @@ public class AmbientTraffic {
     }
 
     /**
+     * Vérifie en temps réel si la zone d'insertion sur le boulevard Est (les deux voies)
+     * est dégagée pour permettre à la voiture cible de s'engager sans collision.
+     *
+     * @param mergeZ coordonnée Z de la sortie du parking (ex. {@code -1.0f})
+     * @return {@code true} si aucun véhicule d'ambiance ne menace l'insertion
+     */
+    public boolean isEastMergeZoneClear(float mergeZ) {
+        if (trafficNode == null) {
+            return true;
+        }
+        for (Spatial car : trafficNode.getChildren()) {
+            Vector3f pos = car.getLocalTranslation();
+            // On ne contrôle que les véhicules circulant sur le boulevard Est
+            if (pos.x < 13.8f || pos.x > 20.5f) {
+                continue;
+            }
+            if (pos.x < 16.908f) {
+                // Voie intérieure (sens Nord : -Z) — dangereuse si au Sud et en approche
+                if (pos.z >= mergeZ - 4.5f && pos.z <= mergeZ + 14.5f) {
+                    return false;
+                }
+            } else {
+                // Voie extérieure (sens Sud : +Z) — dangereuse si au Nord et en approche
+                if (pos.z >= mergeZ - 14.5f && pos.z <= mergeZ + 9.0f) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /**
      * Arrête tous les {@link MotionEvent} et détache les voitures d'ambiance.
      *
      * @param stageNode nœud parent du stage
