@@ -38,6 +38,17 @@ public class TownTheme implements Theme {
     private static final ColorRGBA SUNSET_SUN = new ColorRGBA(1.0f, 0.72f, 0.48f, 1.0f);
     private static final ColorRGBA DAY_HORIZON = new ColorRGBA(0.66f, 0.76f, 0.86f, 1.0f);
     private static final ColorRGBA SUNSET_HORIZON = new ColorRGBA(0.84f, 0.62f, 0.56f, 1.0f);
+    private static final ColorRGBA CURB_STONE_COLOR = new ColorRGBA(0.70f, 0.69f, 0.66f, 1.0f);
+
+    // Teintes architecturales naturelles pour éviter l'aspect plastique/jouet des immeubles
+    private static final ColorRGBA[] REALISTIC_FACADE_TINTS = {
+        new ColorRGBA(0.88f, 0.84f, 0.78f, 1.0f), // pierre chaude
+        new ColorRGBA(0.80f, 0.82f, 0.84f, 1.0f), // gris ardoise doux
+        new ColorRGBA(0.86f, 0.79f, 0.72f, 1.0f), // beige sable
+        new ColorRGBA(0.82f, 0.81f, 0.79f, 1.0f), // calcaire clair
+        new ColorRGBA(0.85f, 0.76f, 0.70f, 1.0f), // terre cuite adoucie
+        new ColorRGBA(0.78f, 0.80f, 0.78f, 1.0f)  // sauge pierre discret
+    };
 
     private static final String[] HOUSES = {
         Constants.TOWN_DIR + "house_1.glb",
@@ -49,6 +60,7 @@ public class TownTheme implements Theme {
     };
 
     private final ModelCatalog catalog;
+    private final java.util.Map<String, Material> houseMaterialCache = new java.util.HashMap<>();
     private Node themeNode;
     private boolean sunsetVariant = false;
 
@@ -66,6 +78,7 @@ public class TownTheme implements Theme {
                       long seed, Quality quality) {
         cleanup(stageNode);
         this.sunsetVariant = seed >= 18;
+        this.houseMaterialCache.clear();
         this.themeNode = new Node("TownThemeRoot");
         viewPort.setBackgroundColor(horizonColor());
 
@@ -246,19 +259,26 @@ public class TownTheme implements Theme {
                                                boolean northSideOfParking, int seedOffset) {
         addPavingPlaza(assetManager, "HBlock_" + cx + "_" + cz,
                 widthX, depthZ, cx, cz, -0.002f, BLOCK_PAVING_TINT);
+        addSidewalkCurbFrame(assetManager, "HCurb_" + cx + "_" + cz, cx, cz, widthX, depthZ);
 
         // Rangée côté parking (+Z si Nord, -Z si Sud) + rangée côté rue extérieure
         float faceParkingRot = northSideOfParking ? 0f : FastMath.PI;
         float faceOuterRot = northSideOfParking ? FastMath.PI : 0f;
         float innerZ = cz + (northSideOfParking ? 2.6f : -2.6f);
         float outerZ = cz + (northSideOfParking ? -2.7f : 2.7f);
+        float planterZ = cz + (northSideOfParking ? 5.15f : -5.15f);
 
         int idx = seedOffset;
         for (float x = cx - 9.8f; x <= cx + 9.9f; x += 9.8f) {
             placeHouse(scatter, idx % HOUSES.length, HOUSE_SCALE, x, innerZ, faceParkingRot);
             placeHouse(scatter, (idx + 2) % HOUSES.length, HOUSE_SCALE, x, outerZ, faceOuterRot);
-            placeProp(scatter, Constants.NATURE_DIR + "tree_oak_2.glb", 4.6f,
+            placeProp(scatter, Constants.NATURE_DIR + "tree_oak_2.glb", 4.8f,
                     x + 4.8f, cz, idx * 0.5f);
+            // Jardinières urbaines sobres devant les façades face au boulevard
+            placeProp(scatter, Constants.NATURE_DIR + ((idx % 2 == 0) ? "bush_2.glb" : "bush_3.glb"),
+                    0.55f, x - 2.9f, planterZ, idx * 0.7f);
+            placeProp(scatter, Constants.NATURE_DIR + "flowers_1.glb",
+                    0.42f, x + 2.9f, planterZ, idx * 0.4f);
             idx++;
         }
     }
@@ -268,20 +288,55 @@ public class TownTheme implements Theme {
                                              boolean westSideOfParking, int seedOffset) {
         addPavingPlaza(assetManager, "VBlock_" + cx + "_" + cz,
                 depthX, widthZ, cx, cz, -0.002f, BLOCK_PAVING_TINT);
+        addSidewalkCurbFrame(assetManager, "VCurb_" + cx + "_" + cz, cx, cz, depthX, widthZ);
 
         float faceParkingRot = westSideOfParking ? FastMath.HALF_PI : -FastMath.HALF_PI;
         float faceOuterRot = westSideOfParking ? -FastMath.HALF_PI : FastMath.HALF_PI;
         float innerX = cx + (westSideOfParking ? 2.6f : -2.6f);
         float outerX = cx + (westSideOfParking ? -2.7f : 2.7f);
+        float planterX = cx + (westSideOfParking ? 5.15f : -5.15f);
 
         int idx = seedOffset;
         for (float z = cz - 9.8f; z <= cz + 9.9f; z += 9.8f) {
             placeHouse(scatter, idx % HOUSES.length, HOUSE_SCALE, innerX, z, faceParkingRot);
             placeHouse(scatter, (idx + 3) % HOUSES.length, HOUSE_SCALE, outerX, z, faceOuterRot);
-            placeProp(scatter, Constants.NATURE_DIR + "tree_oak_2.glb", 4.6f,
+            placeProp(scatter, Constants.NATURE_DIR + "tree_oak_2.glb", 4.8f,
                     cx, z + 4.8f, idx * 0.5f);
+            placeProp(scatter, Constants.NATURE_DIR + ((idx % 2 == 0) ? "bush_2.glb" : "bush_3.glb"),
+                    0.55f, planterX, z - 2.9f, idx * 0.7f);
+            placeProp(scatter, Constants.NATURE_DIR + "flowers_2.glb",
+                    0.42f, planterX, z + 2.9f, idx * 0.4f);
             idx++;
         }
+    }
+
+    private void addSidewalkCurbFrame(AssetManager assetManager, String prefix,
+                                      float cx, float cz, float widthX, float lengthZ) {
+        Material curbMat = createLitColor(assetManager, CURB_STONE_COLOR);
+        float halfH = 0.08f;
+        float halfT = 0.14f;
+        float halfW = widthX / 2f;
+        float halfL = lengthZ / 2f;
+
+        Geometry n = new Geometry(prefix + "_N", new Box(halfW + halfT, halfH, halfT));
+        n.setMaterial(curbMat);
+        n.setLocalTranslation(cx, halfH, cz - halfL);
+        themeNode.attachChild(n);
+
+        Geometry s = new Geometry(prefix + "_S", new Box(halfW + halfT, halfH, halfT));
+        s.setMaterial(curbMat);
+        s.setLocalTranslation(cx, halfH, cz + halfL);
+        themeNode.attachChild(s);
+
+        Geometry w = new Geometry(prefix + "_W", new Box(halfT, halfH, halfL));
+        w.setMaterial(curbMat);
+        w.setLocalTranslation(cx - halfW, halfH, cz);
+        themeNode.attachChild(w);
+
+        Geometry e = new Geometry(prefix + "_E", new Box(halfT, halfH, halfL));
+        e.setMaterial(curbMat);
+        e.setLocalTranslation(cx + halfW, halfH, cz);
+        themeNode.attachChild(e);
     }
 
     private void populateOuterCitySkyline(DecorScatter scatter, AssetManager assetManager, Quality quality) {
@@ -359,8 +414,38 @@ public class TownTheme implements Theme {
     private void placeHouse(DecorScatter scatter, int houseIdx, float scale,
                             float x, float z, float rotY) {
         Spatial house = catalog.loadWithScale(HOUSES[houseIdx], scale);
+        int tintIdx = houseIdx % REALISTIC_FACADE_TINTS.length;
+        ColorRGBA tint = REALISTIC_FACADE_TINTS[tintIdx];
+        if (sunsetVariant) {
+            tint = tint.mult(new ColorRGBA(1.0f, 0.90f, 0.82f, 1.0f));
+        }
+        String matKey = houseIdx + "_" + tintIdx + "_" + sunsetVariant;
+        applyRealisticBuildingShading(house, matKey, tint);
         house.rotate(0f, rotY, 0f);
         scatter.placeExact(house, new Vector3f(x, 0f, z));
+    }
+
+    /**
+     * Donne aux immeubles un rendu plus réaliste et moins « plastique » tout en partageant les
+     * matériaux en cache pour préserver le regroupement GPU {@link com.jme3.scene.BatchNode}.
+     */
+    private void applyRealisticBuildingShading(Spatial spatial, String matKey, ColorRGBA tint) {
+        if (spatial instanceof Geometry geom && geom.getMaterial() != null) {
+            Material shared = houseMaterialCache.computeIfAbsent(matKey, k -> {
+                Material mat = geom.getMaterial().clone();
+                mat.setBoolean("UseMaterialColors", true);
+                mat.setColor("Diffuse", tint);
+                mat.setColor("Ambient", tint.mult(0.56f));
+                mat.setColor("Specular", new ColorRGBA(0.08f, 0.08f, 0.08f, 1.0f));
+                mat.setFloat("Shininess", 6.0f);
+                return mat;
+            });
+            geom.setMaterial(shared);
+        } else if (spatial instanceof Node node) {
+            for (Spatial child : node.getChildren()) {
+                applyRealisticBuildingShading(child, matKey, tint);
+            }
+        }
     }
 
     private void placeWall(DecorScatter scatter, float x, float z, float rotY) {
