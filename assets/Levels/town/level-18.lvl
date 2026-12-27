@@ -1,0 +1,13 @@
+# gridlock level v1
+id: 18
+name: Coucher de soleil
+world: TOWN
+star3: 90
+star2: 180
+grid:
+.CCCB.
+.NN.BX
+RRFE.X
+J.FE.I
+JPPLZI
+AA.LZ.

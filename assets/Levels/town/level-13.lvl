@@ -1,0 +1,13 @@
+# gridlock level v1
+id: 13
+name: Carrefour charge
+world: TOWN
+star3: 55
+star2: 110
+grid:
+.YY.X.
+.AA.X.
+E.RRX.
+EUVVDD
+EU.NNQ
+.SSWWQ

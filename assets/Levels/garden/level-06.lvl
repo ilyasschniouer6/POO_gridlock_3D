@@ -1,0 +1,13 @@
+# gridlock level v1
+id: 06
+name: Sous les chenes
+world: GARDEN
+star3: 35
+star2: 70
+grid:
+..ZZZ.
+DDD...
+RRTGWB
+SHTGWB
+SH.LWB
+...L..

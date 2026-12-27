@@ -1,0 +1,13 @@
+# gridlock level v1
+id: 02
+name: Double obstacle
+world: GARDEN
+star3: 20
+star2: 40
+grid:
+......
+PP....
+..RRVO
+....VO
+.....O
+.JJ...

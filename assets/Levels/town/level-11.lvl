@@ -1,0 +1,13 @@
+# gridlock level v1
+id: 11
+name: Entree en ville
+world: TOWN
+star3: 45
+star2: 90
+grid:
+XKK.SU
+X.DDSU
+X.RRSP
+NZWWWP
+NZLLL.
+NZ.CC.

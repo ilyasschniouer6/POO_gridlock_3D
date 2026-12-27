@@ -1,0 +1,13 @@
+# gridlock level v1
+id: 20
+name: Defi du centre-ville
+world: TOWN
+star3: 120
+star2: 240
+grid:
+AAA.LP
+NN..LP
+Z.RRLU
+ZFCMMU
+KFCYYY
+K..II.

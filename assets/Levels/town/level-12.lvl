@@ -1,0 +1,13 @@
+# gridlock level v1
+id: 12
+name: Boulevard du matin
+world: TOWN
+star3: 50
+star2: 100
+grid:
+.SS.NN
+.JJI..
+RRWIO.
+..W.O.
+..E.GG
+AAE...

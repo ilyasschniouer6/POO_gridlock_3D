@@ -1,0 +1,13 @@
+# gridlock level v1
+id: 15
+name: Heure de pointe
+world: TOWN
+star3: 70
+star2: 140
+grid:
+.QQSS.
+W...HB
+W.RRHB
+TTI.H.
+.KIOOA
+.KFF.A

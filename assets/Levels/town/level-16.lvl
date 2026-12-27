@@ -1,0 +1,13 @@
+# gridlock level v1
+id: 16
+name: Livraison bloquee
+world: TOWN
+star3: 65
+star2: 130
+grid:
+...WW.
+PP.XO.
+ARRXOV
+A...OV
+ASZEEE
+.SZBB.

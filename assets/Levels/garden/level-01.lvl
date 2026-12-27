@@ -1,0 +1,13 @@
+# gridlock level v1
+id: 01
+name: Premiere sortie
+world: GARDEN
+star3: 15
+star2: 30
+grid:
+......
+.VV...
+.RR.P.
+.W..P.
+.W....
+......

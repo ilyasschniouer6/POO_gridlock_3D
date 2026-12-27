@@ -1,0 +1,13 @@
+# gridlock level v1
+id: 08
+name: Croisement fleuri
+world: GARDEN
+star3: 45
+star2: 90
+grid:
+..DD..
+WW.BB.
+RRL..Z
+YFLCCZ
+YFUU.Z
+.FHHVV

@@ -1,0 +1,13 @@
+# gridlock level v1
+id: 03
+name: Premier embouteillage
+world: GARDEN
+star3: 25
+star2: 50
+grid:
+AAA...
+...BCC
+DRRB.E
+D..B.E
+F.GG.E
+FHH...
