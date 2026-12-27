@@ -1,0 +1,13 @@
+# gridlock level v1
+id: 07
+name: Rond-point vert
+world: GARDEN
+star3: 40
+star2: 80
+grid:
+CC.UUU
+.WWI.Y
+.RRI.Y
+T..GGG
+T..SSS
+TEE.XX

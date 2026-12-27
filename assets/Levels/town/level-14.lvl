@@ -1,0 +1,13 @@
+# gridlock level v1
+id: 14
+name: Feux tricolores
+world: TOWN
+star3: 65
+star2: 130
+grid:
+.LLA.Q
+.ZZA.Q
+RRVKNQ
+DDVKN.
+BOOO..
+B..YYY

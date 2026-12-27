@@ -1,0 +1,13 @@
+# gridlock level v1
+id: 05
+name: Bancs du parc
+world: GARDEN
+star3: 35
+star2: 70
+grid:
+...HD.
+.JJHD.
+..RRDC
+..EE.C
+...FFF
+.YY.OO

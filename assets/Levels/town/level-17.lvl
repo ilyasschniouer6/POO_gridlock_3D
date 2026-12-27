@@ -1,0 +1,13 @@
+# gridlock level v1
+id: 17
+name: Avenue serree
+world: TOWN
+star3: 70
+star2: 140
+grid:
+CCOO..
+H..MY.
+HRRMYL
+HNS.YL
+.NSXXL
+.EE.VV

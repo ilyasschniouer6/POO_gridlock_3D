@@ -1,0 +1,13 @@
+# gridlock level v1
+id: 10
+name: Sortie du jardin
+world: GARDEN
+star3: 55
+star2: 110
+grid:
+.UUTT.
+QQN..Y
+RRN.KY
+..MMKY
+.SLLL.
+.SOOXX

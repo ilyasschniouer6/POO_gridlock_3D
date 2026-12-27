@@ -1,0 +1,13 @@
+# gridlock level v1
+id: 09
+name: Sentier des pins
+world: GARDEN
+star3: 45
+star2: 90
+grid:
+...QQS
+FFMM.S
+.RRBPU
+...BPU
+..WCC.
+HHWEEE

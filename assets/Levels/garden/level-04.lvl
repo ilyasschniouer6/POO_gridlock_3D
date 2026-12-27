@@ -1,0 +1,13 @@
+# gridlock level v1
+id: 04
+name: Allee des fleurs
+world: GARDEN
+star3: 30
+star2: 60
+grid:
+AFL...
+AFL.VV
+RRL.G.
+....G.
+.II...
+.EEE..
