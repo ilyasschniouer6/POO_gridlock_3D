@@ -40,6 +40,8 @@ public class CameraController implements ActionListener, AnalogListener {
     private static final float KEY_PITCH_SENSITIVITY = 1.2f;
     private static final float ZOOM_STEP = 1.8f;
     private static final float HORIZON_PITCH_RAD = 4.0f * FastMath.DEG_TO_RAD;
+    private static final float TOWN_SAFE_HALF = 17.6f;
+    private static final float TOWN_ROOF_CLEAR_Y = 13.8f;
 
     // POO : encapsulation — l'état sphérique et les bornes sont entièrement privés
     private final Camera camera;
@@ -54,6 +56,7 @@ public class CameraController implements ActionListener, AnalogListener {
     private float targetDistance;
 
     private boolean enabled = true;
+    private boolean urbanBoundsEnabled = false;
     private boolean orbiting = false;
     private boolean topViewActive = false;
     private boolean skyViewActive = false;
@@ -180,6 +183,16 @@ public class CameraController implements ActionListener, AnalogListener {
 
         // Sécurité absolue : impossible de passer sous le sol même en regardant vers le ciel
         y = Math.max(y, Constants.CAM_MIN_HEIGHT);
+
+        // Sécurité anti-bâtiments en mode Ville : reste dans le boulevard ou au-dessus des toits
+        if (urbanBoundsEnabled && (Math.abs(x) > TOWN_SAFE_HALF || Math.abs(z) > TOWN_SAFE_HALF)) {
+            if (y < TOWN_ROOF_CLEAR_Y) {
+                float maxAbs = Math.max(Math.abs(x), Math.abs(z));
+                float scaleBack = TOWN_SAFE_HALF / maxAbs;
+                x *= scaleBack;
+                z *= scaleBack;
+            }
+        }
         camera.setLocation(new Vector3f(x, y, z));
 
         float lookUpOffset = (pitch < HORIZON_PITCH_RAD)
@@ -308,6 +321,16 @@ public class CameraController implements ActionListener, AnalogListener {
         if (!enabled) {
             this.orbiting = false;
         }
+    }
+
+    /**
+     * Active la sécurité anti-collision avec les façades des immeubles (monde Petite Ville).
+     *
+     * @param urbanBoundsEnabled {@code true} pour empêcher la caméra d'entrer dans les maisons
+     */
+    public void setUrbanBoundsEnabled(boolean urbanBoundsEnabled) {
+        this.urbanBoundsEnabled = urbanBoundsEnabled;
+        applyCameraTransform();
     }
 
     /** @return {@code true} tant que le travelling d'introduction est en cours */

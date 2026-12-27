@@ -3,13 +3,19 @@ package ma.estk.gridlock3d.scene;
 import com.jme3.asset.AssetManager;
 import com.jme3.bounding.BoundingBox;
 import com.jme3.material.Material;
+import com.jme3.material.RenderState;
 import com.jme3.math.ColorRGBA;
+import com.jme3.math.FastMath;
+import com.jme3.math.Quaternion;
 import com.jme3.math.Vector3f;
+import com.jme3.renderer.queue.RenderQueue;
 import com.jme3.scene.Geometry;
 import com.jme3.scene.Node;
 import com.jme3.scene.Spatial;
 import com.jme3.scene.shape.Box;
+import com.jme3.scene.shape.Quad;
 import com.jme3.scene.shape.Sphere;
+import com.jme3.texture.Texture;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.logging.Level;
@@ -116,16 +122,18 @@ public class ModelCatalog {
         try {
             // POO : gestion d'erreurs — try/catch autour du chargement glTF
             Spatial model = assetManager.loadModel(path);
+            normalizeMaterialsToLighting(model, true);
             model.updateGeometricState();
             BoundingBox box = (BoundingBox) model.getWorldBound();
             float dimZ = Math.max(0.01f, box.getZExtent() * 2.0f);
             float scale = targetWorldLen / dimZ;
             model.setLocalScale(scale);
             model.updateGeometricState();
+            BoundingBox scaledBounds = (BoundingBox) model.getWorldBound();
 
             Node wrapper = new Node("CarProto_" + path);
             wrapper.attachChild(model);
-            attachVehicleLights(wrapper, (BoundingBox) model.getWorldBound());
+            attachVehicleLights(wrapper, scaledBounds);
             return wrapper;
         } catch (Exception ex) {
             LOGGER.log(Level.WARNING, "Modèle véhicule introuvable ou invalide : " + path, ex);
@@ -135,34 +143,169 @@ public class ModelCatalog {
         }
     }
 
-    private void attachVehicleLights(Node wrapper, BoundingBox bounds) {
-        float xOff = bounds.getXExtent() * 0.68f;
-        float yOff = Math.max(0.25f, bounds.getYExtent() * 0.65f);
-        float zFront = bounds.getZExtent() * 0.96f;
+    /**
+     * Convertit les matériaux PBR glTF en {@code Lighting.j3md} sans {@code NormalMap} cassée
+     * ni dépendance à une {@code LightProbe} : restitue les couleurs vives des voitures et
+     * élimine les buissons/arbres noirs dans jME3.
+     */
+    private void normalizeMaterialsToLighting(Spatial spatial, boolean glossyCar) {
+        if (spatial instanceof Geometry geom && geom.getMaterial() != null) {
+            Material src = geom.getMaterial();
+            String defName = src.getMaterialDef() != null ? src.getMaterialDef().getName() : "";
+            if (defName.contains("PBR")) {
+                Material lit = new Material(assetManager, "Common/MatDefs/Light/Lighting.j3md");
+                if (src.getParam("BaseColorMap") != null) {
+                    lit.setTexture("DiffuseMap", (Texture) src.getParam("BaseColorMap").getValue());
+                }
+                lit.setBoolean("UseMaterialColors", true);
+                ColorRGBA base = (src.getParam("BaseColor") != null && src.getParam("BaseColor").getValue() instanceof ColorRGBA c)
+                        ? c.clone()
+                        : ColorRGBA.White.clone();
+                lit.setColor("Diffuse", base);
+                lit.setColor("Ambient", base.mult(glossyCar ? 0.92f : 0.88f));
+                lit.setColor("Specular", glossyCar
+                        ? new ColorRGBA(0.38f, 0.38f, 0.38f, 1.0f)
+                        : new ColorRGBA(0.06f, 0.06f, 0.06f, 1.0f));
+                lit.setFloat("Shininess", glossyCar ? 24.0f : 4.0f);
+                lit.getAdditionalRenderState().setFaceCullMode(RenderState.FaceCullMode.Off);
 
-        Node headlights = new Node("Headlights");
-        headlights.attachChild(createLightSphere("HeadL", new Vector3f(-xOff, yOff, zFront), ColorRGBA.Yellow));
-        headlights.attachChild(createLightSphere("HeadR", new Vector3f(xOff, yOff, zFront), ColorRGBA.Yellow));
-        wrapper.attachChild(headlights);
-
-        Node brakeLights = new Node("BrakeLights");
-        brakeLights.attachChild(createLightSphere("BrakeL", new Vector3f(-xOff, yOff, -zFront), ColorRGBA.Red));
-        brakeLights.attachChild(createLightSphere("BrakeR", new Vector3f(xOff, yOff, -zFront), ColorRGBA.Red));
-        wrapper.attachChild(brakeLights);
+                if (src.getParam("AlphaDiscardThreshold") != null) {
+                    Object thresh = src.getParam("AlphaDiscardThreshold").getValue();
+                    if (thresh instanceof Float f && f > 0f) {
+                        lit.setFloat("AlphaDiscardThreshold", f);
+                    }
+                } else if (!glossyCar && src.getAdditionalRenderState().getBlendMode() == RenderState.BlendMode.Alpha) {
+                    // Découpe alpha nette pour le feuillage (pas de problème de tri transparent ni de feuilles noires)
+                    lit.getAdditionalRenderState().setBlendMode(RenderState.BlendMode.Off);
+                    lit.setFloat("AlphaDiscardThreshold", 0.40f);
+                }
+                geom.setMaterial(lit);
+            }
+        } else if (spatial instanceof Node node) {
+            for (Spatial child : node.getChildren()) {
+                normalizeMaterialsToLighting(child, glossyCar);
+            }
+        }
     }
 
-    private Geometry createLightSphere(String name, Vector3f pos, ColorRGBA color) {
-        Geometry bulb = new Geometry(name, new Sphere(8, 8, 0.09f));
+    private void attachVehicleLights(Node wrapper, BoundingBox bounds) {
+        float xOff = bounds.getXExtent() * 0.64f;
+        float yOff = Math.max(0.28f, bounds.getYExtent() * 0.60f);
+        float zFront = bounds.getZExtent() * 0.99f;
+
+        // Optiques discrètes encastrées (verre fumé éteint au repos)
+        ColorRGBA headOff = new ColorRGBA(0.18f, 0.20f, 0.24f, 1f);
+        ColorRGBA tailOff = new ColorRGBA(0.26f, 0.04f, 0.04f, 1f);
+
+        Node headlights = new Node("Headlights");
+        headlights.attachChild(createLightLens("HeadL", new Vector3f(-xOff, yOff, zFront), 0.085f, headOff));
+        headlights.attachChild(createLightLens("HeadR", new Vector3f(xOff, yOff, zFront), 0.085f, headOff));
+        wrapper.attachChild(headlights);
+
+        // Halos radiaux adoucis + projection douce au sol (zéro cône rigide / zéro bord carré)
+        Node headlightBeams = new Node("HeadlightBeams");
+        headlightBeams.attachChild(createGlowDisc("HeadGlowL", new Vector3f(-xOff, yOff, zFront + 0.06f),
+                0.54f, new ColorRGBA(0.68f, 0.62f, 0.42f, 1f)));
+        headlightBeams.attachChild(createGlowDisc("HeadGlowR", new Vector3f(xOff, yOff, zFront + 0.06f),
+                0.54f, new ColorRGBA(0.68f, 0.62f, 0.42f, 1f)));
+        headlightBeams.attachChild(createFeatheredRoadBeam("GroundPool",
+                new Vector3f(0f, 0.045f, zFront), bounds.getXExtent() * 3.1f, 4.3f));
+        headlightBeams.attachChild(createAirGlowRibbon("BeamL",
+                new Vector3f(0f, yOff - 0.10f, zFront), bounds.getXExtent() * 2.5f, 3.0f, 0.10f));
+        headlightBeams.setCullHint(Spatial.CullHint.Always);
+        wrapper.attachChild(headlightBeams);
+
+        Node brakeLights = new Node("BrakeLights");
+        brakeLights.attachChild(createLightLens("BrakeL", new Vector3f(-xOff, yOff, -zFront), 0.080f, tailOff));
+        brakeLights.attachChild(createLightLens("BrakeR", new Vector3f(xOff, yOff, -zFront), 0.080f, tailOff));
+        wrapper.attachChild(brakeLights);
+
+        Node brakeGlows = new Node("BrakeGlows");
+        brakeGlows.attachChild(createGlowDisc("TailGlowL", new Vector3f(-xOff, yOff, -zFront - 0.05f),
+                0.42f, new ColorRGBA(0.45f, 0.05f, 0.03f, 1f)));
+        brakeGlows.attachChild(createGlowDisc("TailGlowR", new Vector3f(xOff, yOff, -zFront - 0.05f),
+                0.42f, new ColorRGBA(0.45f, 0.05f, 0.03f, 1f)));
+        brakeGlows.setCullHint(Spatial.CullHint.Always);
+        wrapper.attachChild(brakeGlows);
+    }
+
+    private Geometry createLightLens(String name, Vector3f pos, float radius, ColorRGBA color) {
+        Geometry bulb = new Geometry(name, new Sphere(12, 12, radius));
+        bulb.setLocalScale(1.15f, 0.72f, 0.50f);
         Material mat = new Material(assetManager, "Common/MatDefs/Misc/Unshaded.j3md");
-        mat.setColor("Color", color);
+        mat.setColor("Color", color.clone());
         bulb.setMaterial(mat);
         bulb.setLocalTranslation(pos);
         return bulb;
     }
 
+    private Geometry createGlowDisc(String name, Vector3f pos, float size, ColorRGBA tint) {
+        Quad quad = new Quad(size, size);
+        Geometry disc = new Geometry(name, quad);
+        Material mat = new Material(assetManager, "Common/MatDefs/Misc/Unshaded.j3md");
+        try {
+            Texture glowTex = assetManager.loadTexture(Constants.FX_LIGHT_GLOW_TEX);
+            mat.setTexture("ColorMap", glowTex);
+        } catch (Exception ignored) {
+            // Repli discret si light_glow.png absent
+        }
+        mat.setColor("Color", tint.clone());
+        mat.getAdditionalRenderState().setBlendMode(RenderState.BlendMode.Additive);
+        mat.getAdditionalRenderState().setDepthWrite(false);
+        mat.getAdditionalRenderState().setFaceCullMode(RenderState.FaceCullMode.Off);
+        disc.setMaterial(mat);
+        disc.setQueueBucket(RenderQueue.Bucket.Transparent);
+        disc.setLocalTranslation(pos.x - size * 0.5f, pos.y - size * 0.5f, pos.z);
+        return disc;
+    }
+
+    private Geometry createFeatheredRoadBeam(String name, Vector3f frontCenter, float width, float length) {
+        Quad quad = new Quad(width, length);
+        Geometry pool = new Geometry(name, quad);
+        Material mat = new Material(assetManager, "Common/MatDefs/Misc/Unshaded.j3md");
+        try {
+            Texture fanTex = assetManager.loadTexture(Constants.FX_BEAM_FAN_TEX);
+            mat.setTexture("ColorMap", fanTex);
+        } catch (Exception ignored) {
+            // Repli discret si beam_fan.png absent
+        }
+        mat.setColor("Color", new ColorRGBA(0.50f, 0.44f, 0.28f, 1.0f));
+        mat.getAdditionalRenderState().setBlendMode(RenderState.BlendMode.Additive);
+        mat.getAdditionalRenderState().setDepthWrite(false);
+        mat.getAdditionalRenderState().setFaceCullMode(RenderState.FaceCullMode.Off);
+        pool.setMaterial(mat);
+        pool.setQueueBucket(RenderQueue.Bucket.Transparent);
+        // -PI/2 autour de X : base de la texture (v=0, phares) collée à z=frontCenter.z, pointe étendue vers +Z
+        pool.setLocalRotation(new Quaternion().fromAngleAxis(-FastMath.HALF_PI, Vector3f.UNIT_X));
+        pool.setLocalTranslation(-width * 0.5f, frontCenter.y, frontCenter.z + length);
+        return pool;
+    }
+
+    private Geometry createAirGlowRibbon(String name, Vector3f frontCenter, float width, float length, float tiltDown) {
+        Quad quad = new Quad(width, length);
+        Geometry ribbon = new Geometry(name, quad);
+        Material mat = new Material(assetManager, "Common/MatDefs/Misc/Unshaded.j3md");
+        try {
+            Texture fanTex = assetManager.loadTexture(Constants.FX_BEAM_FAN_TEX);
+            mat.setTexture("ColorMap", fanTex);
+        } catch (Exception ignored) {
+            // Repli discret si beam_fan.png absent
+        }
+        mat.setColor("Color", new ColorRGBA(0.24f, 0.21f, 0.13f, 1.0f));
+        mat.getAdditionalRenderState().setBlendMode(RenderState.BlendMode.Additive);
+        mat.getAdditionalRenderState().setDepthWrite(false);
+        mat.getAdditionalRenderState().setFaceCullMode(RenderState.FaceCullMode.Off);
+        ribbon.setMaterial(mat);
+        ribbon.setQueueBucket(RenderQueue.Bucket.Transparent);
+        ribbon.setLocalRotation(new Quaternion().fromAngleAxis(-FastMath.HALF_PI + tiltDown, Vector3f.UNIT_X));
+        ribbon.setLocalTranslation(-width * 0.5f, frontCenter.y - FastMath.sin(tiltDown) * length * 0.25f, frontCenter.z + length);
+        return ribbon;
+    }
+
     private Spatial tryLoadAndScaleByHeight(String assetPath, float targetHeight) {
         try {
             Spatial model = assetManager.loadModel(assetPath);
+            normalizeMaterialsToLighting(model, false);
             model.updateGeometricState();
             BoundingBox box = (BoundingBox) model.getWorldBound();
             float currentHeight = Math.max(0.01f, box.getYExtent() * 2.0f);
@@ -177,6 +320,7 @@ public class ModelCatalog {
     private Spatial tryLoadRaw(String assetPath, float uniformScale) {
         try {
             Spatial model = assetManager.loadModel(assetPath);
+            normalizeMaterialsToLighting(model, false);
             return centerAndGround(model, uniformScale);
         } catch (Exception ex) {
             LOGGER.log(Level.WARNING, "Modèle décor manquant : " + assetPath, ex);

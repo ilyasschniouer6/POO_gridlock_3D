@@ -33,10 +33,25 @@ public class Sky {
      */
     public void attach(Node stageNode, AssetManager assetManager, ViewPort viewPort,
                        boolean townWorld, ColorRGBA horizonColor) {
+        attach(stageNode, assetManager, viewPort, townWorld, false, horizonColor);
+    }
+
+    /**
+     * Charge le ciel HDRI correspondant au monde et au moment de la journée (parc, après-midi, coucher de soleil).
+     *
+     * @param stageNode     nœud parent du stage 3D
+     * @param assetManager  gestionnaire d'assets jME
+     * @param viewPort      viewport dont la couleur de fond complète l'horizon
+     * @param townWorld     {@code true} pour le monde Ville, {@code false} pour le Jardin
+     * @param sunsetVariant {@code true} pour utiliser {@code town_sunset.hdr} (niveaux 18–20)
+     * @param horizonColor  couleur utilisée en repli et pour le fondu d'horizon
+     */
+    public void attach(Node stageNode, AssetManager assetManager, ViewPort viewPort,
+                       boolean townWorld, boolean sunsetVariant, ColorRGBA horizonColor) {
         cleanup(stageNode);
         viewPort.setBackgroundColor(horizonColor);
 
-        String hdrPath = resolveHdrPath(assetManager, townWorld);
+        String hdrPath = resolveHdrPath(assetManager, townWorld, sunsetVariant);
         try {
             Texture envTex = assetManager.loadTexture(hdrPath);
             this.skySpatial = SkyFactory.createSky(assetManager, envTex, SkyFactory.EnvMapType.EquirectMap);
@@ -46,15 +61,21 @@ public class Sky {
         }
     }
 
-    private String resolveHdrPath(AssetManager assetManager, boolean townWorld) {
+    private String resolveHdrPath(AssetManager assetManager, boolean townWorld, boolean sunsetVariant) {
         if (!townWorld) {
             return Constants.SKY_GARDEN_HDR;
         }
-        if (assetManager.locateAsset(new com.jme3.asset.AssetKey<>(Constants.SKY_TOWN_HDR)) != null) {
+        if (sunsetVariant && assetExists(assetManager, Constants.SKY_TOWN_SUNSET_HDR)) {
+            return Constants.SKY_TOWN_SUNSET_HDR;
+        }
+        if (assetExists(assetManager, Constants.SKY_TOWN_HDR)) {
             return Constants.SKY_TOWN_HDR;
         }
-        // TODO(asset) : ajouter assets/Textures/sky/town_afternoon.hdr (cf. docs/ASSETS_MANQUANTS.md)
         return Constants.SKY_GARDEN_HDR;
+    }
+
+    private boolean assetExists(AssetManager assetManager, String path) {
+        return assetManager.locateAsset(new com.jme3.asset.AssetKey<>(path)) != null;
     }
 
     /**

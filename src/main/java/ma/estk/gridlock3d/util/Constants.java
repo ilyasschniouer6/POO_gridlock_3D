@@ -65,11 +65,18 @@ public final class Constants {
     public static final String TARGET_CAR_MODEL = MODEL_DIR + "car_red.glb";
     public static final String SKY_GARDEN_HDR = SKY_TEX_DIR + "garden_day.hdr";
     public static final String SKY_TOWN_HDR = SKY_TEX_DIR + "town_afternoon.hdr";
+    public static final String SKY_TOWN_SUNSET_HDR = SKY_TEX_DIR + "town_sunset.hdr";
     public static final String FX_SMOKE_TEX = FX_TEX_DIR + "smoke.png";
+    public static final String FX_LIGHT_GLOW_TEX = FX_TEX_DIR + "light_glow.png";
+    public static final String FX_BEAM_FAN_TEX = FX_TEX_DIR + "beam_fan.png";
     public static final String GROUND_PAVING_ALBEDO = GROUND_TEX_DIR + "paving_albedo.jpg";
     public static final String GROUND_PAVING_NORMAL = GROUND_TEX_DIR + "paving_normal.jpg";
     public static final String GROUND_PAVING_ROUGH = GROUND_TEX_DIR + "paving_rough.jpg";
     public static final String GROUND_PAVING_AO = GROUND_TEX_DIR + "paving_ao.jpg";
+    public static final String GROUND_GRASS_ALBEDO = GROUND_TEX_DIR + "grass_albedo.jpg";
+    public static final String GROUND_GRASS_NORMAL = GROUND_TEX_DIR + "grass_normal.jpg";
+    public static final String GROUND_GRASS_ROUGH = GROUND_TEX_DIR + "grass_rough.jpg";
+    public static final String GROUND_GRASS_AO = GROUND_TEX_DIR + "grass_ao.jpg";
 
     // --- Constantes logiques partagées (compatibilité Membre A) ---
     public static final int GRID_SIZE = BOARD_SIZE;

@@ -5,6 +5,7 @@ import com.jme3.math.Vector3f;
 import com.jme3.renderer.RenderManager;
 import com.jme3.renderer.ViewPort;
 import com.jme3.scene.control.AbstractControl;
+import ma.estk.gridlock3d.audio.SoundManager;
 import ma.estk.gridlock3d.model.Board;
 import ma.estk.gridlock3d.model.Direction;
 import ma.estk.gridlock3d.model.Orientation;
@@ -40,6 +41,7 @@ public class VehicleDriveControl extends AbstractControl {
     private final Vehicle vehicle;
     private final Board board;
     private final MoveCommitListener commitListener;
+    private SoundManager soundManager;
 
     private DriveState state = DriveState.IDLE;
     private Direction activeDirection;
@@ -65,6 +67,15 @@ public class VehicleDriveControl extends AbstractControl {
     }
 
     /**
+     * Associe optionnellement le gestionnaire audio pour jouer les sons de choc et freinage.
+     *
+     * @param soundManager gestionnaire audio (peut être {@code null})
+     */
+    public void setSoundManager(SoundManager soundManager) {
+        this.soundManager = soundManager;
+    }
+
+    /**
      * Démarre la conduite dans une direction si l'axe correspond à celui du véhicule (R3),
      * sinon déclenche un tremblement visuel de refus.
      *
@@ -76,7 +87,9 @@ public class VehicleDriveControl extends AbstractControl {
         }
         if (!matchesVehicleAxis(direction)) {
             shakeRemaining = SHAKE_DURATION;
-            // TODO(B) : appeler SoundManager pour le son de refus (bump.wav)
+            if (soundManager != null) {
+                soundManager.playBump();
+            }
             return;
         }
         this.activeDirection = direction;
@@ -84,9 +97,12 @@ public class VehicleDriveControl extends AbstractControl {
         this.maxForwardSteps = computeFreeStepsFromBoard(direction);
         if (this.maxForwardSteps <= 0f) {
             shakeRemaining = SHAKE_DURATION;
-            // TODO(B) : appeler SoundManager pour le son de choc/blocage (bump.wav)
+            if (soundManager != null) {
+                soundManager.playBump();
+            }
             return;
         }
+        vehicleNode.setBraking(false);
         this.state = DriveState.DRIVING;
     }
 
@@ -99,7 +115,10 @@ public class VehicleDriveControl extends AbstractControl {
         }
         this.snapTargetSteps = Math.max(0, Math.min(Math.round(currentStepOffset), (int) maxForwardSteps));
         this.state = DriveState.SNAPPING;
-        // TODO(B) : appeler SoundManager pour le son de freinage (brake.wav)
+        vehicleNode.setBraking(true);
+        if (soundManager != null) {
+            soundManager.playBrake();
+        }
     }
 
     @Override
@@ -120,14 +139,18 @@ public class VehicleDriveControl extends AbstractControl {
     }
 
     private void finishSnap() {
-        currentStepOffset = snapTargetSteps;
+        int committedSteps = snapTargetSteps;
+        Direction committedDir = activeDirection;
+        currentStepOffset = committedSteps;
         applyVisualTranslation(currentStepOffset);
         state = DriveState.IDLE;
-        if (snapTargetSteps > 0 && commitListener != null) {
-            commitListener.onMoveCommitted(vehicle, activeDirection, snapTargetSteps);
-        }
+        vehicleNode.setBraking(false);
         currentStepOffset = 0f;
         snapTargetSteps = 0;
+
+        if (committedSteps > 0 && commitListener != null) {
+            commitListener.onMoveCommitted(getLiveVehicle(), committedDir, committedSteps);
+        }
     }
 
     private void updateWrongAxisShake(float tpf) {
@@ -142,11 +165,29 @@ public class VehicleDriveControl extends AbstractControl {
     }
 
     private void applyVisualTranslation(float stepsAlongDirection) {
-        boolean horiz = vehicle.getOrientation() == Orientation.HORIZONTAL;
-        Vector3f origin = BoardNode.vehicleCenter(vehicle.getRow(), vehicle.getCol(), vehicle.getLength(), horiz);
+        Vehicle live = getLiveVehicle();
+        boolean horiz = live.getOrientation() == Orientation.HORIZONTAL;
+        Vector3f origin = BoardNode.vehicleCenter(live.getRow(), live.getCol(), live.getLength(), horiz);
         float dx = directionDeltaCol(activeDirection) * stepsAlongDirection * Constants.CELL;
         float dz = directionDeltaRow(activeDirection) * stepsAlongDirection * Constants.CELL;
         vehicleNode.setLocalTranslation(origin.x + dx, origin.y, origin.z + dz);
+    }
+
+    private Vehicle getLiveVehicle() {
+        Vehicle live = board.getVehicleById(vehicle.getId());
+        return (live != null) ? live : vehicle;
+    }
+
+    @Override
+    public void setEnabled(boolean enabled) {
+        super.setEnabled(enabled);
+        if (!enabled) {
+            this.state = DriveState.IDLE;
+            this.shakeRemaining = 0f;
+            this.currentStepOffset = 0f;
+            this.snapTargetSteps = 0;
+            vehicleNode.getModelRoot().setLocalTranslation(Vector3f.ZERO);
+        }
     }
 
     private float computeFreeStepsFromBoard(Direction dir) {
